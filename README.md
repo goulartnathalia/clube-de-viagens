@@ -1,106 +1,110 @@
 # ✈ Clube de Viagens
 
-Sistema web para uma **agência de viagens por assinatura**: CRM de vendas, diagnóstico de milhas, planos com limite anual de emissão, gestão de milhas e um painel próprio para cada cliente.
+**English** · [Português](README.pt-BR.md)
 
-> **Projeto de portfólio.** O nome, os planos, os preços e todos os clientes são **fictícios**. Os valores servem só para demonstrar as regras de negócio.
+A web app for a **subscription-based travel agency**. It covers the sales CRM, a miles and points diagnosis, plans with an annual booking limit, miles management and a dashboard for each client.
 
-![Painel de planos e produtos](docs/planos-produtos.png)
+> **Portfolio project.** The brand, plans, prices and every client are **fictional**. The numbers are there only to show how the business rules work.
 
-## O problema
+![Plans and products dashboard](docs/planos-produtos.png)
 
-Quem gasta bastante no cartão e quer viajar mais costuma usar mal os pontos e as milhas. A agência resolve isso com uma assinatura mensal: o cliente emite passagens e hospedagens a preço de custo, até um limite anual, e no plano mais alto recebe gestão completa de milhas.
+## The problem
 
-Para operar esse modelo, a equipe precisa saber, para cada cliente:
-- quanto do limite ele já usou e quanto economizou;
-- quais produtos do plano ele usa;
-- em que etapa da venda está cada lead.
+People who spend a lot on credit cards and want to travel more usually get little out of their points and miles. The agency solves this with a monthly subscription: clients book flights and hotels at cost, up to an annual limit. The top plan adds full miles management.
 
-O cliente, por sua vez, quer ver tudo isso sem pedir relatório.
+To run this model, the team needs to know, for each client:
+- how much of the booking limit they have used and how much they saved;
+- which products of their plan they use;
+- which sales stage each lead is at.
 
-## O que o sistema faz
+Clients, in turn, want to see all of this without asking for a report.
 
-**Para a equipe**
-- **CRM em kanban:** lead, conversa, diagnóstico, reunião, proposta, fechamento com onboarding em 48h e cliente ativo. Tem meta, funil, agenda de próximos passos e histórico de cada lead.
-- **Diagnóstico do cliente:**
-  - gasto no cartão (mínimo e máximo), viagens que já faz e que gostaria de fazer, programas e saldo;
-  - posição do cartão atual em rankings públicos;
-  - pontos por ano em cenário mínimo e máximo, economia estimada e plano indicado.
-- **Planos e produtos:** três planos com três níveis cada. O sistema acompanha:
-  - receita recorrente (MRR);
-  - uso do limite de emissão por cliente;
-  - ponto de empate da assinatura;
-  - adoção de cada produto (aéreo, hospedagem, seguro, chip, carro, consultoria, gestão de milhas, comunidade).
-- **Gestão de milhas:** saldos por programa, movimentações, alertas de expiração e controle de clubes de milhas (assinatura, cartão usado, data de cancelamento).
-- **Importação de vendas por planilha (CSV):**
-  - reconhece as colunas sozinha e acha o cliente por CPF, e-mail ou nome;
-  - não duplica vendas já importadas;
-  - lança cada venda no uso do limite.
-- **Backup** em JSON para exportar e importar os dados.
+## Features
 
-**Para o cliente** (login só com e-mail, sem senha)
-- Painel somente leitura com:
-  - uso do limite e economia no formato "sem o clube x com o clube";
-  - benefícios do plano;
-  - saldos de milhas e próximas expirações.
-- **Finanças das Viagens** (planos mais altos): controle de gastos por viagem, com teto, categorias e origem dos pagamentos. As emissões feitas pela agência já entram sozinhas.
-- Funciona como **app no celular** (PWA, "Adicionar à tela inicial").
+**For the team**
+- **Kanban CRM:** lead, conversation, diagnosis, meeting, proposal, closing with 48h onboarding, and active client. Includes a sales goal, a funnel, an agenda of next steps and a history for each lead.
+- **Client diagnosis:**
+  - credit card spend (minimum and maximum), trips taken today and trips the client wants to take, loyalty programs and balances;
+  - where the client's current card stands in public card rankings;
+  - points per year in a low and a high scenario, estimated savings and the recommended plan.
+- **Plans and products:** three plans with three tiers each. The app tracks:
+  - monthly recurring revenue (MRR);
+  - booking-limit usage per client;
+  - the break-even point of each subscription;
+  - adoption of each product (flights, hotels, insurance, SIM card, car rental, consulting, miles management, community).
+- **Miles management:** balances per program, transactions, expiration alerts, and tracking of miles club subscriptions (which card pays for it, when to cancel).
+- **Sales import from spreadsheets (CSV):**
+  - detects the columns on its own and matches each sale to a client by tax ID, email or name;
+  - skips sales that were already imported;
+  - adds each sale to the client's booking-limit usage.
+- **JSON backup** to export and import all data.
 
-| CRM | Diagnóstico |
+**For the client** (email-only login, no password)
+- Read-only dashboard with:
+  - booking-limit usage and savings shown as "without the club vs. with the club";
+  - the benefits of their plan;
+  - miles balances and upcoming expirations.
+- **Trip Budgets** (higher plans): expense tracking per trip, with a budget cap, categories and payment sources. Bookings made by the agency are added automatically.
+- Works as a **mobile app** (PWA, "Add to Home Screen").
+
+| CRM | Diagnosis |
 |---|---|
-| ![CRM](docs/crm.png) | ![Diagnóstico](docs/diagnostico.png) |
-| **Painel do cliente** | **Finanças das Viagens** |
-| ![Painel do cliente](docs/painel-cliente.png) | ![Finanças das Viagens](docs/financas-viagens.png) |
+| ![CRM](docs/crm.png) | ![Diagnosis](docs/diagnostico.png) |
+| **Client dashboard** | **Trip Budgets** |
+| ![Client dashboard](docs/painel-cliente.png) | ![Trip Budgets](docs/financas-viagens.png) |
 
-## Como funciona por dentro
+> The interface is in Brazilian Portuguese.
 
-- **Um único `index.html`**, em JavaScript puro, sem framework e sem etapa de build.
-- **Dois modos:**
-  - **Demonstração:** com `firebase-config.js` vazio, os dados ficam no `localStorage` do navegador, já com dados de exemplo.
-  - **Online:** com a configuração preenchida, usa **Firebase** no plano gratuito:
-    - **Hosting** para o site;
-    - **Authentication** com link mágico por e-mail ou Google;
-    - **Firestore** como banco.
-- **Segurança no servidor** (`firestore.rules`):
-  - quem está na coleção `equipe` acessa tudo;
-  - o cliente só lê o próprio cadastro e só altera os campos do app de finanças;
-  - anotações internas, leads e diagnósticos ficam em coleções que o cliente não consegue ler.
-- **Gravação incremental:** o app compara cada documento com a última versão salva e grava só o que mudou, em lotes.
+## How it works
 
-## Rodar
+- **A single `index.html`** in plain JavaScript, with no framework and no build step.
+- **Two modes:**
+  - **Demo:** with an empty `firebase-config.js`, data lives in the browser's `localStorage`, preloaded with sample data.
+  - **Online:** with the config filled in, it runs on **Firebase**'s free plan:
+    - **Hosting** for the site;
+    - **Authentication** with email magic link or Google;
+    - **Firestore** as the database.
+- **Server-side security** (`firestore.rules`):
+  - accounts listed in the `equipe` (team) collection can access everything;
+  - a client can read only their own record and can change only the Trip Budgets fields;
+  - internal notes, leads and diagnoses live in collections clients cannot read.
+- **Incremental saves:** the app compares each document with its last saved version and writes only what changed, in batches.
 
-**Demonstração:** abra o `index.html` no navegador, ou publique o repositório no GitHub Pages. Acessos de teste:
+## Running it
 
-| Perfil | Login | Senha |
+**Demo:** open `index.html` in a browser, or publish the repository with GitHub Pages. Test accounts:
+
+| Role | Login | Password |
 |---|---|---|
 | Admin | `admin@demo.com` | `admin123` |
-| Cliente | `Ana4321` | `ana123` |
+| Client | `Ana4321` | `ana123` |
 
-**Online com Firebase:**
-1. Crie um projeto no [console do Firebase](https://console.firebase.google.com).
-   - Em **Authentication**, ative **Google** e **E-mail/senha** com link do e-mail.
-   - Crie o **Firestore**.
-2. No Firestore, crie a coleção `equipe` com um documento cujo ID é o seu e-mail em minúsculas.
-3. Copie `firebase-config.example.js` para `firebase-config.js` e preencha com a configuração do seu app Web.
-4. Publique:
+**Online with Firebase:**
+1. Create a project in the [Firebase console](https://console.firebase.google.com).
+   - In **Authentication**, enable **Google** and **Email/Password** with email link sign-in.
+   - Create a **Firestore** database.
+2. In Firestore, create the `equipe` collection with one document whose ID is your email in lowercase.
+3. Copy `firebase-config.example.js` to `firebase-config.js` and fill it in with your web app config.
+4. Deploy:
    ```
    npx firebase-tools login
-   npx firebase-tools deploy --project SEU-PROJETO
+   npx firebase-tools deploy --project YOUR-PROJECT
    ```
-5. Clientes não precisam de cadastro no Firebase. Basta o e-mail estar na ficha do cliente.
+5. Clients do not need to be added in Firebase. Their email only has to be on their client record.
 
-## Estrutura
+## Project structure
 
 ```
-index.html                  app completo (HTML, CSS e JS)
-firebase-config.js          null = modo demonstração
-firebase-config.example.js  modelo da configuração do Firebase
-firestore.rules             regras de acesso (equipe x cliente)
-firebase.json               configuração de hosting e regras
+index.html                  the whole app (HTML, CSS and JS)
+firebase-config.js          null = demo mode
+firebase-config.example.js  Firebase config template
+firestore.rules             access rules (team vs. client)
+firebase.json               hosting and rules config
 manifest.webmanifest, sw.js, icon-*.png   PWA
-docs/                       capturas de tela
+docs/                       screenshots
 ```
 
-## Observações
+## Notes
 
-- O ranking de cartões usa dados públicos de sites especializados em milhas. Ele pode estar desatualizado e serve só de referência.
-- Não é aconselhamento financeiro.
+- The card ranking uses public data from Brazilian miles and points websites. It may be out of date and is for reference only.
+- This is not financial advice.
