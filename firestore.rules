@@ -1,0 +1,28 @@
+rules_version = '2';
+// Equipe: documentos em equipe/{email} (e-mail em minúsculas) têm acesso total.
+// Cliente: lê só o próprio cadastro (campo email = e-mail do login) e só altera
+// viagens, gastos, vínculos de viagem e adoção de produtos.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logado() { return request.auth != null && request.auth.token.email_verified == true; }
+    function meuEmail() { return request.auth.token.email.lower(); }
+    function ehEquipe() { return logado() && exists(/databases/$(database)/documents/equipe/$(meuEmail())); }
+    function ehDono(d) { return logado() && d.email == meuEmail(); }
+
+    match /equipe/{email} {
+      allow get: if logado() && (email == meuEmail() || ehEquipe());
+      allow list, write: if ehEquipe();
+    }
+    match /clientes/{id} {
+      allow read: if ehEquipe() || ehDono(resource.data);
+      allow create, delete: if ehEquipe();
+      allow update: if ehEquipe() || (ehDono(resource.data) && request.resource.data.email == resource.data.email
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viagens', 'gastos', 'vinc', 'adocao']));
+    }
+    match /interno/{id} { allow read, write: if ehEquipe(); }
+    match /leads/{id}   { allow read, write: if ehEquipe(); }
+    match /diags/{id}   { allow read, write: if ehEquipe(); }
+    match /config/{id}  { allow read, write: if ehEquipe(); }
+  }
+}
